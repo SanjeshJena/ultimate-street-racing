@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no" />
+  <meta name="theme-color" content="#0e1117" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="description" content="Ultimate Street Racing - a 3D arcade racing game that runs in your browser on phones, tablets and computers." />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Street Race" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="format-detection" content="telephone=no" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <title>Ultimate Street Racing</title>
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png" />
+  <link rel="stylesheet" href="/src/styles/main.css" />
+  <link rel="stylesheet" href="/src/styles/mobile.css" />
+  <link rel="stylesheet" href="/src/styles/multiplayer.css" />
+</head>
+<body>
+  <div id="viewport"></div>
+
+  <!-- Loading -->
+  <section id="loading" class="screen solid active">
+    <div class="logo logo-lg"><span class="logo-top">Ultimate</span><span class="logo-main">Street Racing</span></div>
+    <div class="load-bar"><div id="load-fill"></div></div>
+    <p id="load-msg" class="muted">Starting engine…</p>
+  </section>
+
+  <!-- Error -->
+  <section id="error" class="screen solid">
+    <div class="panel error-panel">
+      <h2>The game could not start</h2>
+      <p id="error-msg"></p>
+      <p class="muted" id="error-hint"></p>
+      <button class="btn primary" data-action="reload">Reload</button>
+    </div>
+  </section>
+
+  <!-- Main menu -->
+  <section id="screen-menu" class="screen">
+    <header class="topbar">
+      <div class="logo"><span class="logo-top">Ultimate</span><span class="logo-main">Street Racing</span></div>
+      <div class="profile" id="profile-card">
+        <button class="avatar" id="avatar" data-action="rename" title="Rename driver" aria-label="Rename driver">D</button>
+        <div class="profile-body">
+          <div class="profile-name"><span id="p-name">Driver</span></div>
+          <div class="xp"><div class="xp-fill" id="p-xp-fill"></div></div>
+          <div class="profile-meta"><span>Level <b id="p-level">1</b></span><span id="p-xp-text" class="muted">0 / 150 XP</span></div>
+        </div>
+        <div class="coins" title="Coins"><span class="coin-dot"></span><b id="p-coins">0</b></div>
+      </div>
+    </header>
+    <nav class="menu-nav" aria-label="Main menu">
+      <button class="btn primary big" data-action="play">Play</button>
+      <button class="btn big" data-action="mp-open" id="btn-online">Play online</button>
+      <button class="btn" data-action="garage">Garage</button>
+      <button class="btn" data-action="vehicles">Vehicle selection</button>
+      <button class="btn" data-action="settings">Settings</button>
+      <p class="menu-car muted" id="menu-car"></p>
+    </nav>
+    <footer class="menu-foot muted keys-only">W / ↑ accelerate · S / ↓ brake and reverse · A D / ← → steer · Space handbrake · Shift nitro (needs the Nitro upgrade) · R reset car · Esc pause</footer>
+  </section>
+
+  <!-- Online multiplayer (menus are built by src/ui/MultiplayerScreen.js) -->
+  <section id="screen-mp" class="screen">
+    <div class="mp-wrap panel" id="screen-mp-root" aria-label="Online multiplayer"></div>
+  </section>
+
+  <!-- Garage -->
+  <section id="screen-garage" class="screen">
+    <aside class="side-panel panel wide" aria-label="Garage">
+      <div class="panel-head">
+        <h2>Garage</h2>
+        <div class="coins inline"><span class="coin-dot"></span><b id="g-coins">0</b></div>
+      </div>
+      <div class="tabs groups" id="g-groups" role="tablist" aria-label="Vehicle type"></div>
+      <div id="g-empty" class="empty-note" hidden>
+        <p id="g-empty-text" class="muted"></p>
+        <button class="btn small" data-action="vehicles">Open Vehicle selection</button>
+      </div>
+      <div id="g-main">
+        <div class="switcher">
+          <button class="icon-btn" id="g-prev" aria-label="Previous vehicle">&#8249;</button>
+          <div class="switcher-mid"><div class="switcher-name" id="g-name"></div><div class="muted" id="g-sub"></div></div>
+          <button class="icon-btn" id="g-next" aria-label="Next vehicle">&#8250;</button>
+        </div>
+        <div class="pi-row"><span class="pi-badge" id="g-pi"></span><span class="muted" id="g-owned"></span></div>
+        <div id="garage-stats" class="stats"></div>
+        <div class="tabs" id="g-tabs" role="tablist"></div>
+        <div class="tab-body" id="g-body"></div>
+      </div>
+      <div class="row"><button class="btn" data-action="back">Done</button></div>
+    </aside>
+  </section>
+
+  <!-- Vehicle selection -->
+  <section id="screen-vehicles" class="screen">
+    <aside class="side-panel panel wide" aria-label="Vehicle selection">
+      <div class="panel-head">
+        <h2>Vehicle selection</h2>
+        <div class="coins inline"><span class="coin-dot"></span><b id="v-coins">0</b></div>
+      </div>
+      <div class="tabs" id="v-tabs" role="tablist"></div>
+      <label class="field check compact"><input type="checkbox" id="v-owned" /><span>Show only vehicles I own</span></label>
+      <div id="vehicle-list" class="vehicle-list"></div>
+      <label class="field check compact"><input type="checkbox" id="v-compare" /><span>Compare with my selected vehicle</span></label>
+      <div id="v-compare-view" class="compare-box" hidden></div>
+      <div class="row">
+        <button class="btn primary" id="vehicle-action" data-action="vehicle-action">Select</button>
+        <button class="btn" data-action="back">Back</button>
+      </div>
+    </aside>
+  </section>
+
+  <!-- Map selection -->
+  <section id="screen-maps" class="screen">
+    <div class="maps-wrap panel" aria-label="Map selection">
+      <div class="panel-head"><h2>Select map</h2><span class="muted" id="map-detail-info"></span></div>
+      <div id="map-grid" class="map-grid" role="group" aria-label="Maps"></div>
+      <div class="map-bottom">
+        <div class="map-detail"><b id="map-detail-name" class="map-detail-name"></b><p id="map-detail-desc" class="muted"></p></div>
+        <div class="map-time"><span class="muted">Time of day</span><div id="map-times" class="time-row" role="group" aria-label="Time of day"></div></div>
+        <div class="map-actions">
+          <button class="btn primary big" id="map-play" data-action="map-play">Play</button>
+          <button class="btn" data-action="back">Back</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HUD -->
+  <section id="hud" class="screen hud">
+    <div id="speedfx"></div>
+    <div class="hud-left">
+      <div class="hud-stat"><span class="muted" id="h-map">Map</span><b id="h-lap">Lap 1/3</b></div>
+      <div class="hud-stat"><span class="muted">Time</span><b id="h-time">0:00.0</b></div>
+      <div class="hud-stat"><span class="muted">Distance</span><b id="h-dist">0.00 km</b></div>
+      <div class="hud-stat"><span class="muted">Top speed</span><b id="h-top">0 km/h</b></div>
+    </div>
+    <div class="gauge" aria-label="Speedometer">
+      <svg viewBox="0 0 240 240">
+        <path class="g-track" d="M 51.7 188.3 A 100 100 0 1 1 188.3 188.3" pathLength="100" />
+        <path class="g-fill" id="g-fill" d="M 51.7 188.3 A 100 100 0 1 1 188.3 188.3" pathLength="100" />
+      </svg>
+      <div class="g-center">
+        <b id="h-speed">0</b>
+        <span id="h-unit" class="muted">km/h</span>
+        <span id="h-gear" class="gear">N</span>
+      </div>
+    </div>
+    <div id="nitro" class="nitro" hidden aria-label="Nitro">
+      <div class="nitro-head"><span>NITRO</span><kbd class="keys-only">Shift</kbd><span id="nitro-state" class="muted"></span></div>
+      <div class="nitro-bar"><div id="nitro-fill"></div></div>
+    </div>
+    <div id="hint" class="hint muted keys-only">W accelerate · S brake / reverse · A D steer · Space handbrake · Shift nitro · R reset · Esc pause</div>
+    <div id="countdown" class="countdown"></div>
+    <div id="mp-hud" class="mp-hud" hidden>
+      <div class="mp-hud-head"><span id="mp-count">0/0 players</span><span id="mp-conn" class="mp-conn" data-state="idle">Online</span></div>
+      <ol id="mp-board" class="mp-board" aria-label="Live leaderboard"></ol>
+    </div>
+  </section>
+
+  <!-- Shown instead of the race when a touch device is held upright (the race is paused automatically) -->
+  <div id="rotate" class="rotate" role="alert" aria-live="polite">
+    <div class="rotate-phone" aria-hidden="true"></div>
+    <b>Rotate your device</b>
+    <p>Ultimate Street Racing plays best in landscape. Turn your phone or tablet sideways to continue.</p>
+  </div>
+
+  <!-- PWA: a new version has been downloaded in the background -->
+  <div id="update-banner" class="update-banner" hidden>
+    <span>A new version is ready.</span>
+    <button class="btn small" data-action="pwa-update">Update now</button>
+    <button class="icon-btn small-x" data-action="pwa-dismiss" aria-label="Later">&times;</button>
+  </div>
+
+  <noscript><p style="position:fixed;inset:0;display:grid;place-items:center;color:#e8eef7;background:#0e1117;font-family:sans-serif;margin:0">Ultimate Street Racing needs JavaScript and WebGL 2.</p></noscript>
+
+  <div id="fps" class="fps">60 FPS</div>
+  <div id="toast" class="toast" role="status"></div>
+
+  <!-- Pause -->
+  <section id="screen-pause" class="screen dim">
+    <div class="panel pause-panel">
+      <h2>Paused</h2>
+      <button class="btn primary" data-action="resume">Resume</button>
+      <button class="btn" data-action="settings">Settings</button>
+      <button class="btn" data-action="menu">Main menu</button>
+    </div>
+  </section>
+
+  <!-- Settings -->
+  <section id="screen-settings" class="screen dim">
+    <div class="panel settings-panel">
+      <h2>Settings</h2>
+      <label class="field"><span>Master volume</span><input type="range" id="s-volume" min="0" max="100" step="1" /><output id="s-volume-out"></output></label>
+      <label class="field check"><input type="checkbox" id="s-muted" /><span>Mute all sound</span></label>
+      <label class="field"><span>Graphics quality</span>
+        <select id="s-quality"><option value="low">Low – phones &amp; older laptops</option><option value="medium">Medium – balanced</option><option value="high">High – sharp</option><option value="ultra">Ultra – sharpest (strong GPU)</option></select></label>
+      <p class="muted small field-note" id="s-quality-note"></p>
+      <label class="field check"><input type="checkbox" id="s-autores" /><span>Auto resolution (lowers sharpness only while the frame rate is low)</span></label>
+      <label class="field check"><input type="checkbox" id="s-shadows" /><span>Shadows</span></label>
+      <label class="field check"><input type="checkbox" id="s-fov" /><span>Speed field-of-view effect</span></label>
+      <label class="field check"><input type="checkbox" id="s-fps" /><span>Show FPS counter</span></label>
+      <label class="field"><span>Speed unit</span>
+        <select id="s-unit"><option value="kmh">km/h</option><option value="mph">mph</option></select></label>
+      <h3 class="settings-sub">Touch controls</h3>
+      <label class="field"><span>On-screen controls</span>
+        <select id="s-touch"><option value="auto">Auto – show on touch devices</option><option value="on">Always on</option><option value="off">Off</option></select></label>
+      <label class="field"><span>Button size</span><input type="range" id="s-touch-scale" min="70" max="140" step="5" /><output id="s-touch-scale-out"></output></label>
+      <label class="field"><span>Button opacity</span><input type="range" id="s-touch-opacity" min="40" max="100" step="5" /><output id="s-touch-opacity-out"></output></label>
+      <label class="field check"><input type="checkbox" id="s-touch-swap" /><span>Swap sides (steering on the right)</span></label>
+      <div class="row wrap">
+        <button class="btn small" id="s-fullscreen" data-action="fullscreen">Fullscreen on / off</button>
+      </div>
+      <div class="row">
+        <button class="btn primary" data-action="settings-close">Done</button>
+        <button class="btn" data-action="settings-reset">Reset to defaults</button>
+      </div>
+    </div>
+  </section>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

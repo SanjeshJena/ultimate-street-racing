@@ -1,0 +1,23 @@
+{
+  "name": "usr-multiplayer-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Ultimate Street Racing online multiplayer server (Node.js + Express + Socket.IO)",
+  "main": "index.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node index.js",
+    "dev": "node --watch index.js",
+    "test": "node tests/run.mjs"
+  },
+  "dependencies": {
+    "express": "4.22.3",
+    "socket.io": "4.8.1"
+  },
+  "devDependencies": {
+    "socket.io-client": "4.8.1"
+  }
+}

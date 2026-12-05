@@ -1,0 +1,21 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  test-build:
+    runs-on: ubuntu-latest
+    env:
+      REQUIRE_REAL_SOCKETIO: "1"        # the real Socket.IO test must run in CI; a missing dependency fails instead of skipping
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            server/package-lock.json
+      - run: npm ci
+      - run: npm --prefix server ci
+      - run: npm test
+      - run: npm run build
+      - run: npm run verify:release

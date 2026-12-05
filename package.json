@@ -1,0 +1,39 @@
+{
+  "name": "ultimate-street-racing-v2",
+  "version": "2.3.0-stage1",
+  "private": true,
+  "type": "module",
+  "description": "Ultimate Street Racing V2 - 3D racing game (Three.js + Rapier), mobile-ready PWA with online multiplayer (Socket.IO)",
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
+  "scripts": {
+    "predev": "node scripts/check-env.mjs vite",
+    "dev": "vite --open",
+    "prebuild": "node scripts/check-env.mjs vite",
+    "build": "vite build",
+    "prebuild:test": "node scripts/check-env.mjs vite",
+    "build:test": "vite build --mode testing --outDir dist-test",
+    "preview:test": "vite preview --outDir dist-test --port 4174",
+    "verify:release": "node scripts/verify-release.mjs",
+    "preview": "vite preview",
+    "pretest": "node scripts/check-env.mjs",
+    "test": "node tests/run-all.mjs",
+    "check": "node scripts/check-env.mjs vite",
+    "test:e2e": "python tests/e2e_mobile.py",
+    "dev:lan": "vite --host",
+    "sync:shared": "node scripts/sync-shared.mjs",
+    "server": "npm --prefix server start",
+    "server:install": "npm --prefix server install",
+    "server:ci": "npm --prefix server ci",
+    "test:server": "node server/tests/run.mjs"
+  },
+  "dependencies": {
+    "@dimforge/rapier3d-compat": "0.21.0",
+    "socket.io-client": "4.8.1",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "vite": "8.3.6"
+  }
+}
